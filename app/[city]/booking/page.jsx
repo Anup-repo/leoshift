@@ -28,11 +28,13 @@ export default function BookingPage({ params }) {
   const resolvedParams = use(params);
   const cityKey = resolvedParams.city.toLowerCase();
   
-  if (!cityData[cityKey]) {
-    notFound();
-  }
-
-  const city = cityData[cityKey];
+  // Fallback to dynamic data if city not in predefined list
+  const city = cityData[cityKey] || {
+    name: cityKey.charAt(0).toUpperCase() + cityKey.slice(1),
+    state: cityKey.charAt(0).toUpperCase() + cityKey.slice(1),
+    tag: 'Top Choice',
+    desc: 'all major neighborhoods & beyond',
+  };
   const [step, setStep] = useState(1);
   const [submitted, setSubmitted] = useState(false);
 

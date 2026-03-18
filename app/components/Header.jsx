@@ -3,10 +3,13 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { usePathname, useRouter } from 'next/navigation';
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const pathname = usePathname();
+  const router = useRouter();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 50);
@@ -15,6 +18,22 @@ export default function Header() {
   }, []);
 
   const closeMobile = () => setMobileOpen(false);
+
+  const handleBookNowClick = (e) => {
+    e.preventDefault();
+    setMobileOpen(false);
+    
+    if (pathname === '/') {
+      const el = document.getElementById('cities');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    } else {
+      router.push('/#cities');
+    }
+  };
 
   return (
     <>
@@ -26,6 +45,7 @@ export default function Header() {
             </Link>
 
             <ul className="nav-links">
+              <li><Link href="/">Home</Link></li>
               <li><Link href="/#services">Services</Link></li>
               <li><Link href="/blog">Blog</Link></li>
               <li><Link href="/about">About Us</Link></li>
@@ -33,7 +53,13 @@ export default function Header() {
             </ul>
 
             <div className="nav-cta">
-              <Link href="/#cities" className="btn-primary">Book Now</Link>
+              <button 
+                onClick={handleBookNowClick} 
+                className="btn-primary" 
+                style={{ padding: '10px 24px', whiteSpace: 'nowrap', border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: '1rem' }}
+              >
+                Book Now
+              </button>
             </div>
 
             <button
@@ -54,13 +80,18 @@ export default function Header() {
 
       {/* Mobile nav overlay */}
       <div className={`mobile-nav${mobileOpen ? ' open' : ''}`}>
+        <Link href="/" onClick={closeMobile}>Home</Link>
         <Link href="/#services" onClick={closeMobile}>Services</Link>
         <Link href="/blog" onClick={closeMobile}>Blog</Link>
         <Link href="/about" onClick={closeMobile}>About Us</Link>
         <Link href="/support" onClick={closeMobile}>Support</Link>
-        <Link href="/#cities" className="btn-primary" style={{ marginTop: 12 }} onClick={closeMobile}>
+        <button 
+          onClick={handleBookNowClick} 
+          className="btn-primary" 
+          style={{ width: '80%', padding: '14px', marginTop: '20px', border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: '1rem' }}
+        >
           Book Now
-        </Link>
+        </button>
       </div>
     </>
   );

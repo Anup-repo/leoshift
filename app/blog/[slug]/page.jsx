@@ -65,9 +65,6 @@ export default function BlogPost({ params }) {
           <Link href="/#cities" className="btn-primary" style={{ padding: '14px 32px', fontSize: '1rem' }}>
             Book Your Move Now
           </Link>
-          <Link href="/blog" className="btn-primary" style={{ padding: '14px 32px', fontSize: '1rem' }}>
-            Read All Blogs
-          </Link>
           <div style={{ marginTop: '20px' }}>
             <Link href="/#services" style={{ color: 'var(--primary)', fontWeight: '600' }}>
               ← Back to Services
