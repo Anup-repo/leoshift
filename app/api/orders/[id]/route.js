@@ -4,7 +4,9 @@ import { getDb, rowToOrder } from "../../../../lib/db.js";
 // GET /api/orders/[id]
 export async function GET(request, { params }) {
   const { id } = await params;
-  const row = getDb().prepare("SELECT * FROM orders WHERE id = ?").get(id);
+  const db = await getDb();
+  const result = await db.execute({ sql: "SELECT * FROM orders WHERE id = ?", args: [id] });
+  const row = result.rows[0] ?? null;
   if (!row) return NextResponse.json({ error: "Not found" }, { status: 404 });
   return NextResponse.json(rowToOrder(row));
 }
@@ -13,9 +15,10 @@ export async function GET(request, { params }) {
 export async function PUT(request, { params }) {
   const { id } = await params;
   const body = await request.json();
-  const db = getDb();
+  const db = await getDb();
 
-  const row = db.prepare("SELECT * FROM orders WHERE id = ?").get(id);
+  const existResult = await db.execute({ sql: "SELECT * FROM orders WHERE id = ?", args: [id] });
+  const row = existResult.rows[0] ?? null;
   if (!row) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
   const updated = {
@@ -27,32 +30,30 @@ export async function PUT(request, { params }) {
     itemDetails:  body.itemDetails  !== undefined ? JSON.stringify(body.itemDetails) : row.itemDetails,
     status:       body.status       !== undefined ? body.status       : row.status,
     updatedAt:    new Date().toISOString(),
-    id,
   };
 
-  db.prepare(`
-    UPDATE orders SET
-      adminPickup = @adminPickup,
-      adminDrop   = @adminDrop,
-      adminDate   = @adminDate,
-      finalPrice  = @finalPrice,
-      adminNotes  = @adminNotes,
-      itemDetails = @itemDetails,
-      status      = @status,
-      updatedAt   = @updatedAt
-    WHERE id = @id
-  `).run(updated);
+  await db.execute({
+    sql: `UPDATE orders SET
+            adminPickup = ?, adminDrop = ?, adminDate = ?, finalPrice = ?,
+            adminNotes = ?, itemDetails = ?, status = ?, updatedAt = ?
+          WHERE id = ?`,
+    args: [
+      updated.adminPickup, updated.adminDrop, updated.adminDate, updated.finalPrice,
+      updated.adminNotes, updated.itemDetails, updated.status, updated.updatedAt,
+      id,
+    ],
+  });
 
-  const result = db.prepare("SELECT * FROM orders WHERE id = ?").get(id);
-  return NextResponse.json(rowToOrder(result));
+  const finalResult = await db.execute({ sql: "SELECT * FROM orders WHERE id = ?", args: [id] });
+  return NextResponse.json(rowToOrder(finalResult.rows[0]));
 }
 
 // DELETE /api/orders/[id]
 export async function DELETE(request, { params }) {
   const { id } = await params;
-  const db = getDb();
-  const row = db.prepare("SELECT id FROM orders WHERE id = ?").get(id);
-  if (!row) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  db.prepare("DELETE FROM orders WHERE id = ?").run(id);
+  const db = await getDb();
+  const checkResult = await db.execute({ sql: "SELECT id FROM orders WHERE id = ?", args: [id] });
+  if (!checkResult.rows[0]) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  await db.execute({ sql: "DELETE FROM orders WHERE id = ?", args: [id] });
   return NextResponse.json({ success: true });
 }

@@ -63,38 +63,35 @@ async function sendAdminWhatsApp({ fullName, movingDate, orderId }) {
 
 // GET /api/orders — list all + auto-purge expired
 export async function GET() {
-  const db = getDb();
+  const db = await getDb();
   const today = new Date().toISOString().slice(0, 10);
 
-  // Purge non-completed orders whose moving date has passed
-  db.prepare(`
-    DELETE FROM orders
-    WHERE status != 'completed'
-      AND COALESCE(adminDate, movingDate, '') < ?
-      AND COALESCE(adminDate, movingDate, '') != ''
-  `).run(today);
+  await db.execute({
+    sql: `DELETE FROM orders
+          WHERE status != 'completed'
+            AND COALESCE(adminDate, movingDate, '') < ?
+            AND COALESCE(adminDate, movingDate, '') != ''`,
+    args: [today],
+  });
 
-  const rows = db.prepare(
-    "SELECT * FROM orders ORDER BY createdAt DESC"
-  ).all();
-
-  return NextResponse.json(rows.map(rowToOrder));
+  const result = await db.execute("SELECT * FROM orders ORDER BY createdAt DESC");
+  return NextResponse.json(result.rows.map(rowToOrder));
 }
 
 // POST /api/orders — create new order
 export async function POST(request) {
   const body = await request.json();
-  const db = getDb();
+  const db = await getDb();
 
-  // Check for existing pending order with the same phone number
   const normalize = (n) => (n || "").replace(/\D/g, "").replace(/^91/, "").slice(-10);
   const incomingPhone = normalize(body.phone);
 
-  const existing = db.prepare(
-    "SELECT id FROM orders WHERE status = 'pending' AND REPLACE(REPLACE(phone, '+', ''), ' ', '') LIKE ?"
-  ).get(`%${incomingPhone}`);
+  const existingResult = await db.execute({
+    sql: "SELECT id FROM orders WHERE status = 'pending' AND REPLACE(REPLACE(phone, '+', ''), ' ', '') LIKE ?",
+    args: [`%${incomingPhone}`],
+  });
 
-  if (existing) {
+  if (existingResult.rows[0]) {
     return NextResponse.json({ error: "PENDING_EXISTS" }, { status: 409 });
   }
 
@@ -128,16 +125,21 @@ export async function POST(request) {
     pdfUrl: null,
   };
 
-  db.prepare(`
-    INSERT INTO orders
-      (id, createdAt, updatedAt, confirmedAt, status, city, fullName, phone, whatsapp,
-       type, pickup, "drop", movingDate, size, itemDetails, estimateLow, estimateHigh,
-       adminPickup, adminDrop, adminDate, finalPrice, adminNotes, pdfUrl)
-    VALUES
-      (@id, @createdAt, @updatedAt, @confirmedAt, @status, @city, @fullName, @phone, @whatsapp,
-       @type, @pickup, @drop, @movingDate, @size, @itemDetails, @estimateLow, @estimateHigh,
-       @adminPickup, @adminDrop, @adminDate, @finalPrice, @adminNotes, @pdfUrl)
-  `).run(newOrder);
+  await db.execute({
+    sql: `INSERT INTO orders
+            (id, createdAt, updatedAt, confirmedAt, status, city, fullName, phone, whatsapp,
+             type, pickup, "drop", movingDate, size, itemDetails, estimateLow, estimateHigh,
+             adminPickup, adminDrop, adminDate, finalPrice, adminNotes, pdfUrl)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    args: [
+      newOrder.id, newOrder.createdAt, newOrder.updatedAt, newOrder.confirmedAt,
+      newOrder.status, newOrder.city, newOrder.fullName, newOrder.phone, newOrder.whatsapp,
+      newOrder.type, newOrder.pickup, newOrder.drop, newOrder.movingDate, newOrder.size,
+      newOrder.itemDetails, newOrder.estimateLow, newOrder.estimateHigh,
+      newOrder.adminPickup, newOrder.adminDrop, newOrder.adminDate,
+      newOrder.finalPrice, newOrder.adminNotes, newOrder.pdfUrl,
+    ],
+  });
 
   await sendAdminWhatsApp({
     fullName: newOrder.fullName,

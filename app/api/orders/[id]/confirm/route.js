@@ -70,9 +70,10 @@ async function sendCustomerWhatsApp({ customerName, customerWhatsApp, pdfUrl }) 
 // POST /api/orders/[id]/confirm
 export async function POST(request, { params }) {
   const { id } = await params;
-  const db = getDb();
+  const db = await getDb();
 
-  const row = db.prepare("SELECT * FROM orders WHERE id = ?").get(id);
+  const rowResult = await db.execute({ sql: "SELECT * FROM orders WHERE id = ?", args: [id] });
+  const row = rowResult.rows[0] ?? null;
   if (!row) return NextResponse.json({ error: "Order not found" }, { status: 404 });
 
   const order = rowToOrder(row);
@@ -98,10 +99,10 @@ export async function POST(request, { params }) {
 
   // 3. Update order in DB
   const now = new Date().toISOString();
-  db.prepare(`
-    UPDATE orders SET status = 'confirmed', pdfUrl = ?, confirmedAt = ?, updatedAt = ?
-    WHERE id = ?
-  `).run(pdfUrl, now, now, id);
+  await db.execute({
+    sql: `UPDATE orders SET status = 'confirmed', pdfUrl = ?, confirmedAt = ?, updatedAt = ? WHERE id = ?`,
+    args: [pdfUrl, now, now, id],
+  });
 
   // 4. Send WhatsApp to customer
   const whatsappResult = await sendCustomerWhatsApp({
@@ -110,7 +111,8 @@ export async function POST(request, { params }) {
     pdfUrl,
   });
 
-  const updatedRow = db.prepare("SELECT * FROM orders WHERE id = ?").get(id);
+  const updatedResult = await db.execute({ sql: "SELECT * FROM orders WHERE id = ?", args: [id] });
+  const updatedRow = updatedResult.rows[0];
   return NextResponse.json({
     success: true,
     order: rowToOrder(updatedRow),
