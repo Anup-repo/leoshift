@@ -19,14 +19,13 @@ export default function ContactPage() {
               <h3 className="service-title" style={{ fontSize: '1.2rem', marginBottom: '24px' }}>Headquarters</h3>
               <div style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', lineHeight: '1.6', marginBottom: '24px' }}>
                 <strong>LeoShift Packers & Movers</strong><br />
-                Plot No. 45, Industrial Estate,<br />
-                Patia, Bhubaneswar,<br />
-                Odisha - 751024
+                Near AIIMS satellite centre, Bampada,<br />
+                Balasore, Odisha - 756001
               </div>
 
               <h3 className="service-title" style={{ fontSize: '1.2rem', marginBottom: '12px' }}>Call Us</h3>
               <div style={{ color: 'var(--primary)', fontWeight: 'bold', fontSize: '1.1rem', marginBottom: '24px' }}>
-                +91 98765 43210
+                +91 99388 87130
               </div>
 
               <h3 className="service-title" style={{ fontSize: '1.2rem', marginBottom: '12px' }}>Email</h3>

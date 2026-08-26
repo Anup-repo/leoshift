@@ -386,7 +386,7 @@ export default function BookingPage({ params }) {
                     <div className="form-row form-row--aligned">
                       <div className="form-group">
                         <label>Phone Number</label>
-                        <input type="tel" className="form-control" placeholder="+91 98765 43210" value={basicDetails.phone} onChange={(e) => handlePhoneChange(e.target.value)} required />
+                          <input type="tel" className="form-control" placeholder="+91 99388 87130" value={basicDetails.phone} onChange={(e) => handlePhoneChange(e.target.value)} required />
                         {errors.phone && <p className="input-error">{errors.phone}</p>}
                       </div>
                       <div className="form-group form-group--checkbox">
@@ -416,7 +416,7 @@ export default function BookingPage({ params }) {
                       <input
                         type="tel"
                         className="form-control"
-                        placeholder="+91 98765 43210"
+                        placeholder="099388 87130"
                         value={basicDetails.whatsapp}
                         onChange={(e) => handleWhatsappChange(e.target.value)}
                         required

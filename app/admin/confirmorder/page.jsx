@@ -424,7 +424,7 @@ export default function AdminConfirmOrderPage() {
                             <textarea
                               className="admin-input admin-textarea"
                               rows={3}
-                              placeholder="e.g. House 12, Ground Floor, Saheed Nagar, Bhubaneswar, 751007"
+                              placeholder="e.g. Near AIIMS satellite centre, Bampada, Balasore, Odisha, 756001"
                               value={editData.adminDrop || ''}
                               onChange={(e) => setEditData((p) => ({ ...p, adminDrop: e.target.value }))}
                             />

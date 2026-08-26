@@ -64,9 +64,9 @@ export default function Footer() {
             </ul>
             <div className="footer-address">
               <strong>📍 LeoShift HQ</strong>
-              Plot No. 42, Saheed Nagar,<br />
-              Bhubaneswar, Odisha – 751007<br />
-              📞 +91 98765 43210<br />
+              Near AIIMS satellite centre, Bampada,<br />
+              Balasore, Odisha – 756001<br />
+              📞 +91 99388 87130<br />
               ✉️ hello@leoshift.in
             </div>
           </div>
