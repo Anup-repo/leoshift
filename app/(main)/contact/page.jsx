@@ -14,7 +14,7 @@ export default function ContactPage() {
       <section style={{ padding: '80px 0', background: 'var(--bg-dark)' }}>
         <div className="container" style={{ maxWidth: '800px' }}>
           <div className="form-row" style={{ display: 'grid', gridTemplateColumns: 'minmax(250px, 1fr) 2fr', gap: '40px', alignItems: 'start' }}>
-            
+
             <div className="contact-info" style={{ background: 'var(--bg-card)', padding: '32px', borderRadius: '16px' }}>
               <h3 className="service-title" style={{ fontSize: '1.2rem', marginBottom: '24px' }}>Headquarters</h3>
               <div style={{ color: 'var(--text-secondary)', fontSize: '0.95rem', lineHeight: '1.6', marginBottom: '24px' }}>

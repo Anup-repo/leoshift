@@ -24,7 +24,7 @@ export default function BookingPage({ params }) {
     size: '',
   });
   const [whatsappSame, setWhatsappSame] = useState(false);
-  const [errors, setErrors] = useState({ fullName: '', phone: '', whatsapp: '', pickup: '', drop: '', movingDate: ''});
+  const [errors, setErrors] = useState({ fullName: '', phone: '', whatsapp: '', pickup: '', drop: '', movingDate: '' });
 
   const cleanNumber = (value) => value.replace(/[^\d]/g, '');
   const todayDate = new Date().toLocaleDateString("en-CA", {
@@ -386,7 +386,7 @@ export default function BookingPage({ params }) {
                     <div className="form-row form-row--aligned">
                       <div className="form-group">
                         <label>Phone Number</label>
-                          <input type="tel" className="form-control" placeholder="+91 99388 87130" value={basicDetails.phone} onChange={(e) => handlePhoneChange(e.target.value)} required />
+                        <input type="tel" className="form-control" placeholder="+91 99388 87130" value={basicDetails.phone} onChange={(e) => handlePhoneChange(e.target.value)} required />
                         {errors.phone && <p className="input-error">{errors.phone}</p>}
                       </div>
                       <div className="form-group form-group--checkbox">
@@ -395,7 +395,7 @@ export default function BookingPage({ params }) {
                             id="sameWhatsapp"
                             type="checkbox"
                             checked={whatsappSame}
-                            style={{marginRight:"5px"}}
+                            style={{ marginRight: "5px" }}
                             onChange={(e) => {
                               const checked = e.target.checked;
                               setWhatsappSame(checked);
@@ -609,22 +609,22 @@ export default function BookingPage({ params }) {
           <div style={{ color: 'var(--text-secondary)', lineHeight: 1.8, fontSize: '15px' }}>
             <p style={{ marginBottom: 16 }}>{city.seo.para1}</p>
             <p>{city.seo.para2}</p>
-            <ul style={{ 
-              display: 'flex', 
-              flexWrap: 'wrap', 
-              gap: '12px', 
-              marginTop: '24px', 
-              padding: 0, 
-              listStyle: 'none' 
+            <ul style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: '12px',
+              marginTop: '24px',
+              padding: 0,
+              listStyle: 'none'
             }}>
               {city.seo.keywords.map((keyword, i) => (
-                <li key={i} style={{ 
-                  background: 'rgba(255, 107, 53, 0.1)', 
-                  color: 'var(--primary-light)', 
-                  padding: '6px 16px', 
-                  borderRadius: '20px', 
+                <li key={i} style={{
+                  background: 'rgba(255, 107, 53, 0.1)',
+                  color: 'var(--primary-light)',
+                  padding: '6px 16px',
+                  borderRadius: '20px',
                   fontSize: '13px',
-                  border: '1px solid rgba(255, 107, 53, 0.2)' 
+                  border: '1px solid rgba(255, 107, 53, 0.2)'
                 }}>
                   {keyword}
                 </li>
