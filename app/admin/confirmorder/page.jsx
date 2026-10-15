@@ -28,8 +28,10 @@ export default function AdminConfirmOrderPage() {
   const [selectedId, setSelectedId] = useState(null);
   const [editData, setEditData] = useState({});
   const [editItems, setEditItems] = useState({});
+  const [editBilling, setEditBilling] = useState({});
   const [saving, setSaving] = useState(false);
-  const [confirming, setConfirming] = useState(false);
+  const [sendingQuotation, setSendingQuotation] = useState(false);
+  const [completingOrder, setCompletingOrder] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState(null);
   const [toast, setToast] = useState(null);
   const [filter, setFilter] = useState('all');
@@ -67,13 +69,19 @@ export default function AdminConfirmOrderPage() {
     });
     // Deep-clone itemDetails so edits don't mutate the order in state
     setEditItems(JSON.parse(JSON.stringify(order.itemDetails || {})));
+    setEditBilling(JSON.parse(JSON.stringify(order.billingDetails || {})));
   };
 
   const closeOrder = () => {
     setSelectedId(null);
     setEditData({});
     setEditItems({});
+    setEditBilling({});
   };
+
+  const updateBilling = (field, value) => setEditBilling((prev) => ({ ...prev, [field]: value }));
+  const updateCharge = (field, value) =>
+    setEditBilling((prev) => ({ ...prev, charges: { ...prev.charges, [field]: value } }));
 
   // Item editing helpers
   const updateEditItem = (section, id, key, value) => {
@@ -116,7 +124,7 @@ export default function AdminConfirmOrderPage() {
       const res = await fetch(`/api/orders/${selectedId}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...editData, itemDetails: editItems, ...extraFields }),
+        body: JSON.stringify({ ...editData, itemDetails: editItems, billingDetails: editBilling, ...extraFields }),
       });
       if (!res.ok) throw new Error();
       const updated = await res.json();
@@ -129,32 +137,52 @@ export default function AdminConfirmOrderPage() {
     }
   };
 
-  const handleStatusChange = async (newStatus) => {
-    await handleSave({ status: newStatus });
-    if (newStatus === 'completed') closeOrder();
+  const describeDelivery = (data) => {
+    const channels = [];
+    if (data.email?.success) channels.push('email');
+    if (data.whatsapp?.success) channels.push('WhatsApp');
+    if (channels.length === 0) return 'but delivery to the customer failed — check email/WhatsApp configuration.';
+    return `and sent to the customer via ${channels.join(' and ')}.`;
   };
 
-  const handleConfirmOrder = async () => {
+  const handleSendQuotation = async () => {
     // First save any pending edits
     await handleSave();
-    setConfirming(true);
+    setSendingQuotation(true);
     try {
-      const res = await fetch(`/api/orders/${selectedId}/confirm`, {
+      const res = await fetch(`/api/orders/${selectedId}/quotation`, {
         method: 'POST',
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Confirm failed');
-      // Update local state with the confirmed order
+      if (!res.ok) throw new Error(data.error || 'Send failed');
       setOrders((prev) => prev.map((o) => (o.id === data.order.id ? data.order : o)));
-      if (data.whatsapp?.success) {
-        showToast('Order confirmed & WhatsApp sent to customer!');
-      } else {
-        showToast('Order confirmed! WhatsApp delivery may be pending.', 'success');
-      }
+      const delivered = data.email?.success || data.whatsapp?.success;
+      showToast(`Quotation generated ${describeDelivery(data)}`, delivered ? 'success' : 'error');
     } catch (err) {
-      showToast(`Confirm failed: ${err.message}`, 'error');
+      showToast(`Send quotation failed: ${err.message}`, 'error');
     } finally {
-      setConfirming(false);
+      setSendingQuotation(false);
+    }
+  };
+
+  const handleCompleteOrder = async () => {
+    // First save any pending edits
+    await handleSave();
+    setCompletingOrder(true);
+    try {
+      const res = await fetch(`/api/orders/${selectedId}/invoice`, {
+        method: 'POST',
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Complete failed');
+      setOrders((prev) => prev.map((o) => (o.id === data.order.id ? data.order : o)));
+      const delivered = data.email?.success || data.whatsapp?.success;
+      showToast(`Order completed — invoice generated ${describeDelivery(data)}`, delivered ? 'success' : 'error');
+      closeOrder();
+    } catch (err) {
+      showToast(`Complete failed: ${err.message}`, 'error');
+    } finally {
+      setCompletingOrder(false);
     }
   };
 
@@ -294,12 +322,35 @@ export default function AdminConfirmOrderPage() {
                         <div className="admin-info-row"><span>Name</span><strong>{order.fullName}</strong></div>
                         <div className="admin-info-row"><span>Phone</span><strong>{order.phone}</strong></div>
                         <div className="admin-info-row"><span>WhatsApp</span><strong>{order.whatsapp}</strong></div>
+                        <div className="admin-info-row"><span>Email</span><strong>{order.email || '—'}</strong></div>
                         <div className="admin-info-row"><span>Move Type</span><strong>{TYPE_LABELS[order.type] || order.type}</strong></div>
                         <div className="admin-info-row"><span>Size</span><strong>{SIZE_LABELS[order.size] || order.size}</strong></div>
                         <div className="admin-info-row"><span>State</span><strong style={{ textTransform: 'capitalize' }}>{order.city}</strong></div>
                         <div className="admin-info-row"><span>Submitted</span><strong>{new Date(order.createdAt).toLocaleString()}</strong></div>
                         <div className="admin-info-row"><span>Original Pickup</span><strong>{order.pickup}</strong></div>
                         <div className="admin-info-row"><span>Original Drop</span><strong>{order.drop}</strong></div>
+                        {order.quotationNo && (
+                          <div className="admin-info-row">
+                            <span>Quotation</span>
+                            <strong>
+                              #{order.quotationNo} ({formatDate(order.quotationDate)}){' '}
+                              {order.quotationPdfUrl && (
+                                <a href={order.quotationPdfUrl} target="_blank" rel="noopener noreferrer">View PDF</a>
+                              )}
+                            </strong>
+                          </div>
+                        )}
+                        {order.invoiceNo && (
+                          <div className="admin-info-row">
+                            <span>Invoice</span>
+                            <strong>
+                              #{order.invoiceNo} ({formatDate(order.invoiceDate)}){' '}
+                              {order.invoicePdfUrl && (
+                                <a href={order.invoicePdfUrl} target="_blank" rel="noopener noreferrer">View PDF</a>
+                              )}
+                            </strong>
+                          </div>
+                        )}
                       </div>
 
                       {/* Items — editable or read-only */}
@@ -424,7 +475,7 @@ export default function AdminConfirmOrderPage() {
                             <textarea
                               className="admin-input admin-textarea"
                               rows={3}
-                              placeholder="e.g. Near AIIMS satellite centre, Bampada, Balasore, Odisha, 756001"
+                              placeholder="e.g. Near AIIMS satellite centre, Bampada, Balasore, Odisha, 756003"
                               value={editData.adminDrop || ''}
                               onChange={(e) => setEditData((p) => ({ ...p, adminDrop: e.target.value }))}
                             />
@@ -437,6 +488,103 @@ export default function AdminConfirmOrderPage() {
                               placeholder="Any internal notes for the team…"
                               value={editData.adminNotes || ''}
                               onChange={(e) => setEditData((p) => ({ ...p, adminNotes: e.target.value }))}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Quotation & Billing Details — feeds the quotation/invoice PDFs */}
+                    {!isCompleted && (
+                      <div className="admin-edit-section">
+                        <h4 className="admin-detail-section-title">Quotation &amp; Billing Details</h4>
+                        <div className="admin-edit-grid">
+                          <div className="admin-form-group">
+                            <label>Packing Date</label>
+                            <input
+                              type="date"
+                              className="admin-input"
+                              value={editBilling.packingDate || ''}
+                              onChange={(e) => updateBilling('packingDate', e.target.value)}
+                            />
+                          </div>
+
+                          <div className="admin-form-group">
+                            <label>Easy Access for Loading/Unloading</label>
+                            <select className="admin-input" value={editBilling.easyAccess || 'Yes'} onChange={(e) => updateBilling('easyAccess', e.target.value)}>
+                              <option value="Yes">Yes</option>
+                              <option value="No">No</option>
+                            </select>
+                          </div>
+                          <div className="admin-form-group">
+                            <label>Items Down via Balcony</label>
+                            <select className="admin-input" value={editBilling.balconyAccess || 'N/A'} onChange={(e) => updateBilling('balconyAccess', e.target.value)}>
+                              <option value="N/A">N/A</option>
+                              <option value="Yes">Yes</option>
+                              <option value="No">No</option>
+                            </select>
+                          </div>
+                          <div className="admin-form-group admin-form-group--full">
+                            <label>Loading/Unloading Restrictions</label>
+                            <input className="admin-input" value={editBilling.restrictions || ''} onChange={(e) => updateBilling('restrictions', e.target.value)} />
+                          </div>
+                          <div className="admin-form-group admin-form-group--full">
+                            <label>Special Needs / Concerns</label>
+                            <input className="admin-input" value={editBilling.specialNeeds || ''} onChange={(e) => updateBilling('specialNeeds', e.target.value)} />
+                          </div>
+                          <div className="admin-form-group admin-form-group--full">
+                            <label>Remark (shown on document)</label>
+                            <input className="admin-input" value={editBilling.remark || ''} onChange={(e) => updateBilling('remark', e.target.value)} />
+                          </div>
+
+                          <div className="admin-form-group">
+                            <label>Freight (₹)</label>
+                            <input type="number" className="admin-input" value={editBilling.charges?.freight ?? ''} onChange={(e) => updateCharge('freight', e.target.value)} />
+                          </div>
+                          <div className="admin-form-group">
+                            <label>Packing Charge (₹)</label>
+                            <input type="number" className="admin-input" value={editBilling.charges?.packingCharge ?? ''} onChange={(e) => updateCharge('packingCharge', e.target.value)} />
+                          </div>
+                          <div className="admin-form-group">
+                            <label>Unpacking Charge (₹)</label>
+                            <input type="number" className="admin-input" value={editBilling.charges?.unpackingCharge ?? ''} onChange={(e) => updateCharge('unpackingCharge', e.target.value)} />
+                          </div>
+                          <div className="admin-form-group">
+                            <label>Loading Charge (₹)</label>
+                            <input type="number" className="admin-input" value={editBilling.charges?.loadingCharge ?? ''} onChange={(e) => updateCharge('loadingCharge', e.target.value)} />
+                          </div>
+                          <div className="admin-form-group">
+                            <label>Unloading Charge (₹)</label>
+                            <input type="number" className="admin-input" value={editBilling.charges?.unloadingCharge ?? ''} onChange={(e) => updateCharge('unloadingCharge', e.target.value)} />
+                          </div>
+                          <div className="admin-form-group">
+                            <label>Pack Material Charge (₹)</label>
+                            <input type="number" className="admin-input" value={editBilling.charges?.packMaterialCharge ?? ''} onChange={(e) => updateCharge('packMaterialCharge', e.target.value)} />
+                          </div>
+                          <div className="admin-form-group">
+                            <label>Other Charge (₹)</label>
+                            <input type="number" className="admin-input" value={editBilling.charges?.otherCharge ?? ''} onChange={(e) => updateCharge('otherCharge', e.target.value)} />
+                          </div>
+                          <div className="admin-form-group">
+                            <label>Discount (₹)</label>
+                            <input type="number" className="admin-input" value={editBilling.charges?.discount ?? ''} onChange={(e) => updateCharge('discount', e.target.value)} />
+                          </div>
+                          <div className="admin-form-group">
+                            <label>SGST (%)</label>
+                            <input type="number" className="admin-input" value={editBilling.charges?.sgstPercent ?? ''} onChange={(e) => updateCharge('sgstPercent', e.target.value)} />
+                          </div>
+                          <div className="admin-form-group">
+                            <label>CGST (%)</label>
+                            <input type="number" className="admin-input" value={editBilling.charges?.cgstPercent ?? ''} onChange={(e) => updateCharge('cgstPercent', e.target.value)} />
+                          </div>
+                          <div className="admin-form-group">
+                            <label>Insurance Charge (₹, blank = Optional)</label>
+                            <input
+                              type="number"
+                              className="admin-input"
+                              placeholder="Leave blank for “Optional”"
+                              value={editBilling.charges?.insuranceCharge ?? ''}
+                              onChange={(e) => updateCharge('insuranceCharge', e.target.value === '' ? null : e.target.value)}
                             />
                           </div>
                         </div>
@@ -486,22 +634,24 @@ export default function AdminConfirmOrderPage() {
                             >
                               {saving ? 'Saving…' : '💾 Save Changes'}
                             </button>
-                            {order.status === 'pending' && (
-                              <button
-                                className="admin-btn admin-btn--confirm"
-                                onClick={() => handleConfirmOrder()}
-                                disabled={saving || confirming}
-                              >
-                                {confirming ? '⏳ Confirming…' : '✅ Confirm Order'}
-                              </button>
-                            )}
+                            <button
+                              className="admin-btn admin-btn--confirm"
+                              onClick={() => handleSendQuotation()}
+                              disabled={saving || sendingQuotation || completingOrder}
+                            >
+                              {sendingQuotation
+                                ? '⏳ Sending…'
+                                : order.status === 'pending'
+                                  ? '📤 Send Quotation'
+                                  : '📤 Resend Quotation'}
+                            </button>
                             {order.status === 'confirmed' && (
                               <button
                                 className="admin-btn admin-btn--complete"
-                                onClick={() => handleStatusChange('completed')}
-                                disabled={saving}
+                                onClick={() => handleCompleteOrder()}
+                                disabled={saving || sendingQuotation || completingOrder}
                               >
-                                🎯 Mark Completed
+                                {completingOrder ? '⏳ Completing…' : '🧾 Mark Completed & Send Invoice'}
                               </button>
                             )}
                           </>

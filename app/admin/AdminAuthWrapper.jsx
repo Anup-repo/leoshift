@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 
 // Hardcoded credentials — only 2 executives have access
 const USERS = [
@@ -10,20 +10,34 @@ const USERS = [
 
 const SESSION_KEY = 'ls_admin_auth';
 
+// sessionStorage never changes from outside this tab, so the listener list only
+// needs to be notified by our own setSession() calls (login/logout).
+let listeners = [];
+function subscribeToSession(callback) {
+  listeners.push(callback);
+  return () => {
+    listeners = listeners.filter((l) => l !== callback);
+  };
+}
+function getSessionSnapshot() {
+  return sessionStorage.getItem(SESSION_KEY) === 'true';
+}
+function getServerSessionSnapshot() {
+  return false;
+}
+function setSession(value) {
+  if (value) sessionStorage.setItem(SESSION_KEY, 'true');
+  else sessionStorage.removeItem(SESSION_KEY);
+  listeners.forEach((l) => l());
+}
+
 export default function AdminAuthWrapper({ children }) {
-  const [authed, setAuthed] = useState(false);
-  const [checked, setChecked] = useState(false); // avoid flash
+  const authed = useSyncExternalStore(subscribeToSession, getSessionSnapshot, getServerSessionSnapshot);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    const token = sessionStorage.getItem(SESSION_KEY);
-    if (token === 'true') setAuthed(true);
-    setChecked(true);
-  }, []);
 
   const handleLogin = (e) => {
     e.preventDefault();
@@ -34,8 +48,7 @@ export default function AdminAuthWrapper({ children }) {
         (u) => u.email === email.trim().toLowerCase() && u.password === password
       );
       if (match) {
-        sessionStorage.setItem(SESSION_KEY, 'true');
-        setAuthed(true);
+        setSession(true);
       } else {
         setError('Invalid email or password.');
       }
@@ -44,13 +57,10 @@ export default function AdminAuthWrapper({ children }) {
   };
 
   const handleLogout = () => {
-    sessionStorage.removeItem(SESSION_KEY);
-    setAuthed(false);
+    setSession(false);
     setEmail('');
     setPassword('');
   };
-
-  if (!checked) return null; // wait for sessionStorage check
 
   if (!authed) {
     return (

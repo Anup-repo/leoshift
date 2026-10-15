@@ -21,6 +21,18 @@ export async function PUT(request, { params }) {
   const row = existResult.rows[0] ?? null;
   if (!row) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
+  const existingOrder = rowToOrder(row);
+  const mergedBilling =
+    body.billingDetails !== undefined
+      ? {
+          ...existingOrder.billingDetails,
+          ...body.billingDetails,
+          pickup: { ...existingOrder.billingDetails.pickup, ...(body.billingDetails.pickup || {}) },
+          drop: { ...existingOrder.billingDetails.drop, ...(body.billingDetails.drop || {}) },
+          charges: { ...existingOrder.billingDetails.charges, ...(body.billingDetails.charges || {}) },
+        }
+      : existingOrder.billingDetails;
+
   const updated = {
     adminPickup:  body.adminPickup  !== undefined ? body.adminPickup  : row.adminPickup,
     adminDrop:    body.adminDrop    !== undefined ? body.adminDrop    : row.adminDrop,
@@ -28,6 +40,7 @@ export async function PUT(request, { params }) {
     finalPrice:   body.finalPrice   !== undefined ? body.finalPrice   : row.finalPrice,
     adminNotes:   body.adminNotes   !== undefined ? body.adminNotes   : row.adminNotes,
     itemDetails:  body.itemDetails  !== undefined ? JSON.stringify(body.itemDetails) : row.itemDetails,
+    billingDetails: JSON.stringify(mergedBilling),
     status:       body.status       !== undefined ? body.status       : row.status,
     updatedAt:    new Date().toISOString(),
   };
@@ -35,11 +48,11 @@ export async function PUT(request, { params }) {
   await db.execute({
     sql: `UPDATE orders SET
             adminPickup = ?, adminDrop = ?, adminDate = ?, finalPrice = ?,
-            adminNotes = ?, itemDetails = ?, status = ?, updatedAt = ?
+            adminNotes = ?, itemDetails = ?, billingDetails = ?, status = ?, updatedAt = ?
           WHERE id = ?`,
     args: [
       updated.adminPickup, updated.adminDrop, updated.adminDate, updated.finalPrice,
-      updated.adminNotes, updated.itemDetails, updated.status, updated.updatedAt,
+      updated.adminNotes, updated.itemDetails, updated.billingDetails, updated.status, updated.updatedAt,
       id,
     ],
   });

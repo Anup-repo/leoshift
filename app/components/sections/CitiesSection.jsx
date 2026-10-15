@@ -179,7 +179,7 @@ export default function CitiesSection() {
           
           <div className="city-card" onClick={() => setShowModal(true)} style={{ cursor: 'pointer', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center', background: 'var(--bg-card)' }}>
              <div style={{ fontSize: '36px', marginBottom: '16px' }}>🌍</div>
-             <div className="city-name">Didn't find your city?</div>
+             <div className="city-name">Didn&apos;t find your city?</div>
              <div className="city-desc">Click here to view all operational cities</div>
              <div className="city-arrow" style={{ marginTop: 'auto' }}>→</div>
           </div>

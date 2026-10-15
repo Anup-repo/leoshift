@@ -3,9 +3,9 @@ export default function TermsPage() {
     <>
       <section className="booking-hero" style={{ paddingBottom: '60px' }}>
         <div className="container" style={{ maxWidth: '800px' }}>
-          <span className="section-tag" style={{ background: 'rgba(255,255,255,0.1)', color: 'white', border: 'none' }}>Legal</span>
+          <span className="section-tag">Legal</span>
           <h1 className="section-title">Terms of Service</h1>
-          <p className="section-subtitle" style={{ margin: '0 auto', color: 'rgba(255,255,255,0.8)' }}>
+          <p className="section-subtitle" style={{ margin: '0 auto', color: 'var(--text-secondary)' }}>
             Last updated: March 15, 2024
           </p>
         </div>
@@ -16,7 +16,7 @@ export default function TermsPage() {
           <div style={{ background: 'var(--bg-card)', padding: '40px', borderRadius: '16px' }}>
             <h3 className="service-title" style={{ fontSize: '1.5rem', marginBottom: '16px' }}>1. Agreement to Terms</h3>
             <p style={{ marginBottom: '24px' }}>
-              These Terms of Use constitute a legally binding agreement made between you, whether personally or on behalf of an entity ("you") and LeoShift ("Company", "we", "us", or "our"), concerning your access to and use of the designated website as well as any other media form, mobile website, or connected mobile application related, linked, or otherwise connected thereto.
+              These Terms of Use constitute a legally binding agreement made between you, whether personally or on behalf of an entity (&quot;you&quot;) and LeoShift (&quot;Company&quot;, &quot;we&quot;, &quot;us&quot;, or &quot;our&quot;), concerning your access to and use of the designated website as well as any other media form, mobile website, or connected mobile application related, linked, or otherwise connected thereto.
             </p>
             
             <h3 className="service-title" style={{ fontSize: '1.5rem', marginBottom: '16px', marginTop: '32px' }}>2. Pricing and Payments</h3>

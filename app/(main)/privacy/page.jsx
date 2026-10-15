@@ -3,9 +3,9 @@ export default function PrivacyPage() {
     <>
       <section className="booking-hero" style={{ paddingBottom: '60px' }}>
         <div className="container" style={{ maxWidth: '800px' }}>
-          <span className="section-tag" style={{ background: 'rgba(255,255,255,0.1)', color: 'white', border: 'none' }}>Legal</span>
+          <span className="section-tag">Legal</span>
           <h1 className="section-title">Privacy Policy</h1>
-          <p className="section-subtitle" style={{ margin: '0 auto', color: 'rgba(255,255,255,0.8)' }}>
+          <p className="section-subtitle" style={{ margin: '0 auto', color: 'var(--text-secondary)' }}>
             Last updated: March 15, 2024
           </p>
         </div>

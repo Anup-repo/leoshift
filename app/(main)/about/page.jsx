@@ -5,10 +5,10 @@ export default function AboutPage() {
     <>
       <section className="booking-hero" style={{ paddingBottom: '60px' }}>
         <div className="container" style={{ maxWidth: '800px' }}>
-          <span className="section-tag" style={{ background: 'rgba(255,255,255,0.1)', color: 'white', border: 'none' }}>About Us</span>
+          <span className="section-tag">About Us</span>
           <h1 className="section-title">Who We Are</h1>
-          <p className="section-subtitle" style={{ margin: '0 auto', color: 'rgba(255,255,255,0.8)' }}>
-            India's most trusted partner for stress-free relocations.
+          <p className="section-subtitle" style={{ margin: '0 auto', color: 'var(--text-secondary)' }}>
+            India&apos;s most trusted partner for stress-free relocations.
           </p>
         </div>
       </section>
@@ -17,7 +17,7 @@ export default function AboutPage() {
         <div className="container" style={{ maxWidth: '800px', fontSize: '1.1rem', lineHeight: '1.8', color: 'var(--text-secondary)' }}>
           <h3 className="service-title" style={{ fontSize: '1.5rem', marginTop: '20px' }}>Our Mission</h3>
           <p style={{ marginBottom: '24px' }}>
-            At LeoShift, our mission is to reinvent the packing and moving industry by injecting transparency, professionalism, and advanced technology into every step of the relocation process. We understand that moving can be one of life's most stressful events, and we are here to shoulder that burden for you.
+            At LeoShift, our mission is to reinvent the packing and moving industry by injecting transparency, professionalism, and advanced technology into every step of the relocation process. We understand that moving can be one of life&apos;s most stressful events, and we are here to shoulder that burden for you.
           </p>
           
           <h3 className="service-title" style={{ fontSize: '1.5rem', marginTop: '40px' }}>Why We Started</h3>

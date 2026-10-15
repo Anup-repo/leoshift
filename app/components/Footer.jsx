@@ -65,9 +65,9 @@ export default function Footer() {
             <div className="footer-address">
               <strong>📍 LeoShift HQ</strong>
               Near AIIMS satellite centre, Bampada,<br />
-              Balasore, Odisha – 756001<br />
+              Balasore, Odisha – 756003<br />
               📞 +91 99388 87130<br />
-              ✉️ hello@leoshift.in
+              ✉️ support.leoshift@gmail.com
             </div>
           </div>
 

@@ -109,6 +109,7 @@ export async function POST(request) {
     fullName: body.fullName || "",
     phone: body.phone || "",
     whatsapp: body.whatsapp || "",
+    email: body.email || "",
     type: body.type || "",
     pickup: body.pickup || "",
     drop: body.drop || "",
@@ -127,13 +128,13 @@ export async function POST(request) {
 
   await db.execute({
     sql: `INSERT INTO orders
-            (id, createdAt, updatedAt, confirmedAt, status, city, fullName, phone, whatsapp,
+            (id, createdAt, updatedAt, confirmedAt, status, city, fullName, phone, whatsapp, email,
              type, pickup, "drop", movingDate, size, itemDetails, estimateLow, estimateHigh,
              adminPickup, adminDrop, adminDate, finalPrice, adminNotes, pdfUrl)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     args: [
       newOrder.id, newOrder.createdAt, newOrder.updatedAt, newOrder.confirmedAt,
-      newOrder.status, newOrder.city, newOrder.fullName, newOrder.phone, newOrder.whatsapp,
+      newOrder.status, newOrder.city, newOrder.fullName, newOrder.phone, newOrder.whatsapp, newOrder.email,
       newOrder.type, newOrder.pickup, newOrder.drop, newOrder.movingDate, newOrder.size,
       newOrder.itemDetails, newOrder.estimateLow, newOrder.estimateHigh,
       newOrder.adminPickup, newOrder.adminDrop, newOrder.adminDate,

@@ -20,13 +20,13 @@ export default function ReviewsSection() {
         <div className="reviews-grid">
           {reviews.map((rev) => (
             <div key={rev.id} className="review-card">
-              <div className="review-quote">"</div>
+              <div className="review-quote">&quot;</div>
               <div className="stars">
                 {Array.from({ length: 5 }).map((_, i) => (
                   <span key={i} className={i < rev.rating ? 'star' : 'star-dim'}>★</span>
                 ))}
               </div>
-              <p className="review-text">"{rev.text}"</p>
+              <p className="review-text">&quot;{rev.text}&quot;</p>
               <div className="reviewer">
                 <div className="reviewer-avatar">{rev.name.charAt(0)}</div>
                 <div>

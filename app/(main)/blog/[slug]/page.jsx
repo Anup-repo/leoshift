@@ -48,9 +48,9 @@ export default function BlogPost({ params }) {
     <>
       <section className="booking-hero" style={{ paddingBottom: '60px' }}>
         <div className="container" style={{ maxWidth: '800px' }}>
-          <span className="section-tag" style={{ background: 'rgba(255,255,255,0.1)', color: 'white', border: 'none' }}>Blog Article</span>
+          <span className="section-tag">Blog Article</span>
           <h1 className="section-title" style={{ fontSize: 'clamp(2rem, 5vw, 3.5rem)' }}>{post.title}</h1>
-          <p className="section-subtitle" style={{ margin: '0 auto', color: 'rgba(255,255,255,0.8)' }}>{post.desc}</p>
+          <p className="section-subtitle" style={{ margin: '0 auto', color: 'var(--text-secondary)' }}>{post.desc}</p>
         </div>
       </section>
 

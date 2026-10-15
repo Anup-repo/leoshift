@@ -3,6 +3,21 @@
 import { useState, use, useRef } from 'react';
 import { notFound } from 'next/navigation';
 import { getCityContent } from '../../../../data/cityContent';
+import CustomSelect from '../../../components/ui/CustomSelect';
+
+const MOVE_TYPE_OPTIONS = [
+  { value: 'home', label: 'Home Shifting' },
+  { value: 'office', label: 'Office Relocation' },
+  { value: 'vehicle', label: 'Vehicle Transport' },
+  { value: 'intercity', label: 'Intercity Shifting' },
+];
+
+const SIZE_OPTIONS = [
+  { value: '1bhk', label: '1 BHK' },
+  { value: '2bhk', label: '2 BHK' },
+  { value: '3bhk+', label: '3 BHK+' },
+  { value: 'villa', label: 'Villa / Duplex' },
+];
 
 export default function BookingPage({ params }) {
   const resolvedParams = use(params);
@@ -17,6 +32,7 @@ export default function BookingPage({ params }) {
     fullName: '',
     phone: '',
     whatsapp: '',
+    email: '',
     type: '',
     pickup: '',
     drop: '',
@@ -24,7 +40,7 @@ export default function BookingPage({ params }) {
     size: '',
   });
   const [whatsappSame, setWhatsappSame] = useState(false);
-  const [errors, setErrors] = useState({ fullName: '', phone: '', whatsapp: '', pickup: '', drop: '', movingDate: '' });
+  const [errors, setErrors] = useState({ fullName: '', phone: '', whatsapp: '', email: '', type: '', pickup: '', drop: '', movingDate: '', size: '' });
 
   const cleanNumber = (value) => value.replace(/[^\d]/g, '');
   const todayDate = new Date().toLocaleDateString("en-CA", {
@@ -37,6 +53,7 @@ export default function BookingPage({ params }) {
     if (digits.length === 12 && digits.startsWith('91') && /^[6-9]\d{9}$/.test(digits.slice(2))) return true;
     return false;
   };
+  const isValidEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 
   const handleFullNameChange = (value) => {
     const sanitized = value.replace(/\d/g, '');
@@ -78,6 +95,17 @@ export default function BookingPage({ params }) {
     }
   };
 
+  const handleEmailChange = (value) => {
+    setBasicDetails((prev) => ({ ...prev, email: value }));
+    if (!value.trim()) {
+      setErrors((prev) => ({ ...prev, email: 'Email address is required' }));
+    } else if (!isValidEmail(value)) {
+      setErrors((prev) => ({ ...prev, email: 'Enter a valid email address' }));
+    } else {
+      setErrors((prev) => ({ ...prev, email: '' }));
+    }
+  };
+
   const defaultItems = {
     bedroom: [
       { id: 1, name: 'Bedframe', feature: 'Dismantlable', quantity: 1, unitPrice: 1200 },
@@ -106,9 +134,16 @@ export default function BookingPage({ params }) {
     if (field === 'fullName') return handleFullNameChange(value);
     if (field === 'phone') return handlePhoneChange(value);
     if (field === 'whatsapp') return handleWhatsappChange(value);
+    if (field === 'email') return handleEmailChange(value);
 
     setBasicDetails((prev) => ({ ...prev, [field]: value }));
 
+    if (field === 'type') {
+      setErrors((prev) => ({ ...prev, type: value ? '' : 'Select a move type' }));
+    }
+    if (field === 'size') {
+      setErrors((prev) => ({ ...prev, size: value ? '' : 'Select a size' }));
+    }
     if (field === 'pickup') {
       setErrors((prev) => ({ ...prev, pickup: value.trim() ? '' : 'Pickup location is required' }));
     }
@@ -180,6 +215,16 @@ export default function BookingPage({ params }) {
       isValid = false;
     }
 
+    if (!isValidEmail(basicDetails.email)) {
+      setErrors((prev) => ({ ...prev, email: 'Enter a valid email address' }));
+      isValid = false;
+    }
+
+    if (!basicDetails.type) {
+      setErrors((prev) => ({ ...prev, type: 'Select a move type' }));
+      isValid = false;
+    }
+
     if (!basicDetails.pickup.trim()) {
       setErrors((prev) => ({ ...prev, pickup: 'Pickup location is required' }));
       isValid = false;
@@ -195,6 +240,11 @@ export default function BookingPage({ params }) {
       isValid = false;
     } else if (basicDetails.movingDate < todayDate) {
       setErrors((prev) => ({ ...prev, movingDate: 'Moving date cannot be in the past' }));
+      isValid = false;
+    }
+
+    if (!basicDetails.size) {
+      setErrors((prev) => ({ ...prev, size: 'Select a size' }));
       isValid = false;
     }
 
@@ -236,6 +286,7 @@ export default function BookingPage({ params }) {
           fullName: basicDetails.fullName,
           phone: basicDetails.phone,
           whatsapp: basicDetails.whatsapp,
+          email: basicDetails.email,
           type: basicDetails.type,
           pickup: basicDetails.pickup,
           drop: basicDetails.drop,
@@ -298,8 +349,8 @@ export default function BookingPage({ params }) {
             <h3 style={{ fontSize: '1.3rem', fontWeight: 700, marginBottom: 10 }}>Request Already Pending</h3>
             <p style={{ color: 'var(--text-secondary, #a39e9e)', lineHeight: 1.7, marginBottom: 20 }}>
               Your previous booking request is still <strong style={{ color: 'var(--primary, #ff6b35)' }}>pending</strong>.
-              Once our executive confirms it, you'll be able to place a new request.<br /><br />
-              If you think there's an issue, please reach out to us.
+              Once our executive confirms it, you&apos;ll be able to place a new request.<br /><br />
+              If you think there&apos;s an issue, please reach out to us.
             </p>
             <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
               <a href="/contact" className="btn-primary" style={{ textDecoration: 'none' }}>Contact Us</a>
@@ -340,9 +391,9 @@ export default function BookingPage({ params }) {
                 <button className="btn-primary" style={{ marginTop: 24 }} onClick={() => {
                   setSubmitted(false);
                   setStep(1);
-                  setBasicDetails({ fullName: '', phone: '', whatsapp: '', type: '', pickup: '', drop: '', movingDate: '', size: '' });
+                  setBasicDetails({ fullName: '', phone: '', whatsapp: '', email: '', type: '', pickup: '', drop: '', movingDate: '', size: '' });
                   setWhatsappSame(false);
-                  setErrors({ fullName: '', phone: '', whatsapp: '', pickup: '', drop: '', movingDate: '' });
+                  setErrors({ fullName: '', phone: '', whatsapp: '', email: '', type: '', pickup: '', drop: '', movingDate: '', size: '' });
                   setSectionEnabled({ bedroom: true, kitchen: true, living: true, others: true });
                   setItemDetails({
                     bedroom: [
@@ -426,14 +477,35 @@ export default function BookingPage({ params }) {
                     </div>
 
                     <div className="form-group">
+                      <label className="field-label-row">
+                        Email Address
+                        <span className="field-tooltip" tabIndex={0}>
+                          <span className="field-tooltip-icon">?</span>
+                          <span className="field-tooltip-text">
+                            Make sure to add your email address correctly, as you will receive all documents (quotation &amp; invoice) via email.
+                          </span>
+                        </span>
+                      </label>
+                      <input
+                        type="email"
+                        className="form-control"
+                        placeholder="you@example.com"
+                        value={basicDetails.email}
+                        onChange={(e) => handleEmailChange(e.target.value)}
+                        required
+                      />
+                      {errors.email && <p className="input-error">{errors.email}</p>}
+                    </div>
+
+                    <div className="form-group">
                       <label>Type of Move</label>
-                      <select className="form-control" value={basicDetails.type} onChange={(e) => updateBasic('type', e.target.value)} required>
-                        <option value="" disabled>Select service type</option>
-                        <option value="home">Home Shifting</option>
-                        <option value="office">Office Relocation</option>
-                        <option value="vehicle">Vehicle Transport</option>
-                        <option value="intercity">Intercity Shifting</option>
-                      </select>
+                      <CustomSelect
+                        value={basicDetails.type}
+                        onChange={(value) => updateBasic('type', value)}
+                        options={MOVE_TYPE_OPTIONS}
+                        placeholder="Select service type"
+                      />
+                      {errors.type && <p className="input-error">{errors.type}</p>}
                     </div>
 
                     <div className="form-group">
@@ -463,13 +535,13 @@ export default function BookingPage({ params }) {
                       </div>
                       <div className="form-group">
                         <label>Current Size / BHK</label>
-                        <select className="form-control" value={basicDetails.size} onChange={(e) => updateBasic('size', e.target.value)} required>
-                          <option value="" disabled>Select size</option>
-                          <option value="1bhk">1 BHK</option>
-                          <option value="2bhk">2 BHK</option>
-                          <option value="3bhk+">3 BHK+</option>
-                          <option value="villa">Villa / Duplex</option>
-                        </select>
+                        <CustomSelect
+                          value={basicDetails.size}
+                          onChange={(value) => updateBasic('size', value)}
+                          options={SIZE_OPTIONS}
+                          placeholder="Select size"
+                        />
+                        {errors.size && <p className="input-error">{errors.size}</p>}
                       </div>
                     </div>
 
@@ -543,11 +615,12 @@ export default function BookingPage({ params }) {
                       <p style={{ margin: 3 }}>Name: {basicDetails.fullName || '-'}</p>
                       <p style={{ margin: 3 }}>Phone: {basicDetails.phone || '-'}</p>
                       <p style={{ margin: 3 }}>Whatsapp: {basicDetails.whatsapp || '-'}</p>
-                      <p style={{ margin: 3 }}>Move Type: {basicDetails.type || '-'}</p>
+                      <p style={{ margin: 3 }}>Email: {basicDetails.email || '-'}</p>
+                      <p style={{ margin: 3 }}>Move Type: {MOVE_TYPE_OPTIONS.find((o) => o.value === basicDetails.type)?.label || '-'}</p>
                       <p style={{ margin: 3 }}>Pickup: {basicDetails.pickup || '-'}</p>
                       <p style={{ margin: 3 }}>Drop: {basicDetails.drop || '-'}</p>
                       <p style={{ margin: 3 }}>Date: {basicDetails.movingDate || '-'}</p>
-                      <p style={{ margin: 3 }}>Size: {basicDetails.size || '-'}</p>
+                      <p style={{ margin: 3 }}>Size: {SIZE_OPTIONS.find((o) => o.value === basicDetails.size)?.label || '-'}</p>
                     </div>
                     <div style={{ marginBottom: 24 }}>
                       <h5>Selected Items</h5>
@@ -571,7 +644,7 @@ export default function BookingPage({ params }) {
 
                     <div className="button-row">
                       <button type="button" className="btn-secondary" onClick={goBack}>Back</button>
-                      <button type="su                      npm run devbmit" className="btn-primary">Get Free Quote</button>
+                      <button type="submit" className="btn-primary">Get Free Quote</button>
                     </div>
                   </>
                 )}

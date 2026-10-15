@@ -5,9 +5,9 @@ export default function SupportPage() {
     <>
       <section className="booking-hero" style={{ paddingBottom: '60px' }}>
         <div className="container" style={{ maxWidth: '800px' }}>
-          <span className="section-tag" style={{ background: 'rgba(255,255,255,0.1)', color: 'white', border: 'none' }}>Help Center</span>
+          <span className="section-tag">Help Center</span>
           <h1 className="section-title">How can we help?</h1>
-          <p className="section-subtitle" style={{ margin: '0 auto', color: 'rgba(255,255,255,0.8)' }}>
+          <p className="section-subtitle" style={{ margin: '0 auto', color: 'var(--text-secondary)' }}>
             Find answers, track your move, or contact our support team.
           </p>
         </div>
